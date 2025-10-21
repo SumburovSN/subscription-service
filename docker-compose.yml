@@ -1,0 +1,80 @@
+services:
+  db:
+    image: postgres:15
+    env_file: .env
+    environment:
+      POSTGRES_DB: subscriptions_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 2s
+      timeout: 2s
+      retries: 10
+
+  migrate:
+    image: migrate/migrate:latest
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./migrations:/migrations
+    entrypoint: ["sh", "-c"]
+    command: >
+      "migrate -path /migrations -database \"$DATABASE_URL\" up"
+
+  app:
+    build: .
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "${PORT}:8080"
+    restart: unless-stopped
+
+volumes:
+  db-data:
+
+# чтобы использовать уже готовый образ с Docker Hub вместо сборки локально
+#  services:
+#   db:
+#     image: postgres:15
+#     env_file: .env.example
+#     environment:
+#       POSTGRES_DB: subscriptions_db
+#       POSTGRES_USER: postgres
+#       POSTGRES_PASSWORD: postgres
+#     volumes:
+#       - db-data:/var/lib/postgresql/data
+#     ports:
+#       - "5432:5432"
+
+#   migrate:
+#     image: migrate/migrate:latest
+#     command: ["-path", "/migrations", "-database", "${DATABASE_URL}", "up"]
+#     volumes:
+#       - ./migrations:/migrations
+#     env_file: .env.example
+#     depends_on:
+#       - db
+
+#   app:
+#     image: sns/subscription-service:latest   # <- используем образ с Docker Hub
+#     env_file: .env.example
+#     depends_on:
+#       - db
+#       - migrate
+#     ports:
+#       - "${PORT}:8080"
+#     restart: unless-stopped
+
+# volumes:
+#   db-data:

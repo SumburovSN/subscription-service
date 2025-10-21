@@ -1,0 +1,8 @@
+basePath: /
+info:
+  contact: {}
+  description: API for managing user subscriptions
+  title: Subscription Service API
+  version: "1.0"
+paths: {}
+swagger: "2.0"
