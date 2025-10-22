@@ -29,28 +29,48 @@
 
 ---
 
-## 🐳 Запуск с Docker
+🚀 Запуск проекта
+🐳 Вариант 1: запуск всего стека (App + PostgreSQL)
 
-### 1. Клонируйте репозиторий
+Этот вариант поднимет полностью рабочее окружение — базу данных, миграции и сервис.
 
-```bash
+Склонируй репозиторий:
+
 git clone https://github.com/SumburovSN/subscription-service.git
 cd subscription-service
 
+
+Проверь переменные в.env файле:
+
+
+Запусти приложение:
+
 docker compose up --build
+
+
+После запуска сервис будет доступен по адресу:
+👉 http://localhost:8080
+
+🧩 Вариант 2: запуск только приложения из Docker Hub
+
+Если у тебя уже есть запущенная база данных PostgreSQL, можно использовать только готовый образ:
+
+docker run -p 8080:8080 \
+  -e DATABASE_URL="postgres://postgres:postgres@host.docker.internal:5432/subscriptions_db?sslmode=disable" \
+  sumburovsn/subscription-service
+
+
+💡 Замени host.docker.internal на IP своей машины, если ты на Linux (172.17.0.1 по умолчанию).
+💡 Переменная DATABASE_URL обязательна — без неё приложение не сможет подключиться к базе данных.
+
+🔗 Образ Docker Hub
+
+📦 Docker Hub: sumburovsn/subscription-service (https://hub.docker.com/repository/docker/sumburovsn/subscription-service/general)
 
 3. Swagger UI
 
 Документация доступна по адресу:
 📘 http://localhost:8080/swagger/index.html
-
-📦 Docker Hub
-
-Готовый образ доступен здесь:
-👉 sumburovsn/subscription-service
-
-Вы можете запустить его напрямую, но нужно будет указать URL базы данных, например так:
-docker run -p 8080:8080 -e DATABASE_URL="postgres://postgres:postgres@host.docker.internal:5432/subscriptions_db?sslmode=disable" sumburovsn/subscription-service
 
 
 📊 Пример запроса
@@ -80,7 +100,7 @@ subscription-service/
 
 Для удобства два bash-script:
 docker-push.sh - Скрипт для сборки и пуша Docker-образа с авто-инкрементом версии
-seed-subscriptions - Скрипт для заполнения БД 10 первоначальными примерными записями
+seed_subscriptions.sh - Скрипт для заполнения БД 10 первоначальными примерными записями
 
 
 🪪 Лицензия
